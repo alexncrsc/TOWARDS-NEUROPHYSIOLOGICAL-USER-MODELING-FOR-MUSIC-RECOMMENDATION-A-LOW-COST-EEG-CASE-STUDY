@@ -18,7 +18,9 @@ Each `.npy` file is an `8 x 4500` array (8 channels x 18 s at 250 Hz). The first
 connection noise and are discarded, so 15.5 s are analysed. File names encode
 `[rating_]title[_liked|_disliked]_YYYYMMDD_HHMMSS.npy`.
 
-The EEG data are released separately under CC-BY-4.0 (Zenodo DOI: _to be added_). Unpack them so that
+The EEG data are released under CC-BY-4.0 as
+[`eeg_music_preference_dataset.zip`](https://github.com/alexncrsc/TOWARDS-NEUROPHYSIOLOGICAL-USER-MODELING-FOR-MUSIC-RECOMMENDATION-A-LOW-COST-EEG-CASE-STUDY/releases/tag/dataset-v1.0)
+(release `dataset-v1.0`). Unzip it into `data/` so that
 `data/eeg/S1_main/{liked,disliked}` and `data/eeg/cross_subject/S{1,2,3}/{liked,disliked}` exist,
 or point `EEG_DATA_DIR` at the unpacked `eeg/` folder.
 

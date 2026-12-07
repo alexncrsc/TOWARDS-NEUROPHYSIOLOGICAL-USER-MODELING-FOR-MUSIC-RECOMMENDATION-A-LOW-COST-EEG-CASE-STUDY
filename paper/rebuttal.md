@@ -99,7 +99,7 @@ do not differ significantly from each other; ShallowConvNet and k-NN are signifi
 
 **6. Missing details.**
 
-- *Repository:* the URL is given above and in the paper.
+- *Repository and data:* code, metadata and the full EEG dataset (CC-BY-4.0, release `dataset-v1.0`) are at the URL above, which is also given in the paper.
 - *Montage:* Fp1, Fp2, F7, F8, T7, T8, P3, P4 (10–20 system), with reference electrodes on both
   earlobes. The new Fig. 1 shows the electrode positions.
 - *Ethics:* a Compliance with Ethical Standards statement has been added. All participants are
