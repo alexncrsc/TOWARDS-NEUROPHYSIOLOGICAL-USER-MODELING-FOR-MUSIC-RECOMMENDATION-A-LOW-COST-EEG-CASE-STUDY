@@ -54,6 +54,8 @@ python run_cv.py --scheme pop_holdout --models svm xgb eegnet60 hybrid conformer
 python run_cv.py --scheme within_pop  --models svm xgb eegnet60 hybrid conformer --seeds 0 1 2
 python tune_hybrid.py 0 1 2                                # nested hyper-parameter selection
 python transfer.py                                         # Table: cross-subject transfer
+python tune_classical.py && python tuned_controls.py      # nested tuning (Table 2) + tuned genre/transfer controls
+python final_numbers.py                                    # every number in the paper -> results/paper_numbers.json
 python learning_curve.py                                   # Fig.: accuracy vs calibration minutes
 python analysis.py                                         # statistics -> results/summary.json
 python make_figures.py

@@ -58,5 +58,125 @@
   },
   "inner_acc": 0.7934094872543406,
   "test_acc": 0.805
+ },
+ {
+  "seed": 1,
+  "fold": 0,
+  "hp": {
+   "lr": 0.0005,
+   "logc": false,
+   "blocks": 3,
+   "conv_drop": 0.7
+  },
+  "inner_acc": 0.7921033520620724,
+  "test_acc": 0.7627118644067796
+ },
+ {
+  "seed": 1,
+  "fold": 1,
+  "hp": {
+   "lr": 0.001,
+   "logc": false,
+   "blocks": 1,
+   "conv_drop": 0.5
+  },
+  "inner_acc": 0.7953504192130563,
+  "test_acc": 0.8156424581005587
+ },
+ {
+  "seed": 1,
+  "fold": 2,
+  "hp": {
+   "lr": 0.0005,
+   "logc": true,
+   "blocks": 1,
+   "conv_drop": 0.7
+  },
+  "inner_acc": 0.7888950140131304,
+  "test_acc": 0.8052631578947368
+ },
+ {
+  "seed": 1,
+  "fold": 3,
+  "hp": {
+   "lr": 0.001,
+   "logc": false,
+   "blocks": 1,
+   "conv_drop": 0.7
+  },
+  "inner_acc": 0.8102977778500781,
+  "test_acc": 0.7967479674796748
+ },
+ {
+  "seed": 1,
+  "fold": 4,
+  "hp": {
+   "lr": 0.001,
+   "logc": false,
+   "blocks": 3,
+   "conv_drop": 0.5
+  },
+  "inner_acc": 0.800487982641522,
+  "test_acc": 0.7596153846153846
+ },
+ {
+  "seed": 2,
+  "fold": 0,
+  "hp": {
+   "lr": 0.0005,
+   "logc": true,
+   "blocks": 3,
+   "conv_drop": 0.7
+  },
+  "inner_acc": 0.8026630072673705,
+  "test_acc": 0.7647058823529411
+ },
+ {
+  "seed": 2,
+  "fold": 1,
+  "hp": {
+   "lr": 0.001,
+   "logc": true,
+   "blocks": 3,
+   "conv_drop": 0.7
+  },
+  "inner_acc": 0.7946796321423187,
+  "test_acc": 0.7916666666666666
+ },
+ {
+  "seed": 2,
+  "fold": 2,
+  "hp": {
+   "lr": 0.0005,
+   "logc": true,
+   "blocks": 1,
+   "conv_drop": 0.7
+  },
+  "inner_acc": 0.8082768192424211,
+  "test_acc": 0.8388888888888889
+ },
+ {
+  "seed": 2,
+  "fold": 3,
+  "hp": {
+   "lr": 0.001,
+   "logc": false,
+   "blocks": 3,
+   "conv_drop": 0.7
+  },
+  "inner_acc": 0.8011770569741584,
+  "test_acc": 0.7673267326732673
+ },
+ {
+  "seed": 2,
+  "fold": 4,
+  "hp": {
+   "lr": 0.001,
+   "logc": true,
+   "blocks": 1,
+   "conv_drop": 0.7
+  },
+  "inner_acc": 0.8208609567002084,
+  "test_acc": 0.7682926829268293
  }
 ]

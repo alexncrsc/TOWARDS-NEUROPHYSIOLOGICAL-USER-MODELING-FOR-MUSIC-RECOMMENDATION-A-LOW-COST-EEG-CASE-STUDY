@@ -62,6 +62,8 @@ def main(seeds=(0, 1, 2), models=None):
                 a, b = next(GroupShuffleSplit(1, test_size=0.2, random_state=seed).split(
                     tr_idx, y[tr_idx], meta.track_id.values[tr_idx]))
                 a, b = tr_idx[a], tr_idx[b]
+                if MODEL_CFG[model].get('fixed'):   # fixed-epoch recipe: no validation split, use all training trials
+                    a = tr_idx
                 D = Wtr if MODEL_CFG[model]['input'] == 'win' else X
                 pr = train_model(model, D[a], y[a], D[b], y[b], seed=seed)
                 for s, e in ext.items():
