@@ -1,0 +1,62 @@
+[
+ {
+  "seed": 0,
+  "fold": 0,
+  "hp": {
+   "lr": 0.0005,
+   "logc": true,
+   "blocks": 3,
+   "conv_drop": 0.7
+  },
+  "inner_acc": 0.7904535986901645,
+  "test_acc": 0.78125
+ },
+ {
+  "seed": 0,
+  "fold": 1,
+  "hp": {
+   "lr": 0.0005,
+   "logc": false,
+   "blocks": 1,
+   "conv_drop": 0.7
+  },
+  "inner_acc": 0.7962824743305926,
+  "test_acc": 0.7843137254901961
+ },
+ {
+  "seed": 0,
+  "fold": 2,
+  "hp": {
+   "lr": 0.0005,
+   "logc": false,
+   "blocks": 1,
+   "conv_drop": 0.7
+  },
+  "inner_acc": 0.7991994701573945,
+  "test_acc": 0.7477876106194691
+ },
+ {
+  "seed": 0,
+  "fold": 3,
+  "hp": {
+   "lr": 0.001,
+   "logc": false,
+   "blocks": 3,
+   "conv_drop": 0.5
+  },
+  "inner_acc": 0.8150702957166835,
+  "test_acc": 0.8089887640449438
+ },
+ {
+  "seed": 0,
+  "fold": 4,
+  "hp": {
+   "lr": 0.0005,
+   "logc": false,
+   "blocks": 1,
+   "conv_drop": 0.7
+  },
+  "inner_acc": 0.7934094872543406,
+  "test_acc": 0.805
+ }
+]

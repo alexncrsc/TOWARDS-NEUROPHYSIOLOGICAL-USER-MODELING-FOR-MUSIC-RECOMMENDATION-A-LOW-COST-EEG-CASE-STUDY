@@ -251,6 +251,42 @@
    "p": 0.803619384765625,
    "n_liked": 9,
    "correct_vs_S1_labels": 8
+  },
+  "eegnet60/S1": {
+   "correct": 15,
+   "n": 16,
+   "acc": 93.75,
+   "ci": [
+    69.7679261565439,
+    99.84188882772308
+   ],
+   "p": 0.000518798828125,
+   "n_liked": 8,
+   "correct_vs_S1_labels": 15
+  },
+  "eegnet60/S2": {
+   "correct": 6,
+   "n": 16,
+   "acc": 37.5,
+   "ci": [
+    15.198367508116196,
+    64.56539056979221
+   ],
+   "p": 0.454498291015625,
+   "n_liked": 7,
+   "correct_vs_S1_labels": 7
+  },
+  "eegnet60/S3": {
+   "correct": 6,
+   "n": 16,
+   "acc": 37.5,
+   "ci": [
+    15.198367508116196,
+    64.56539056979221
+   ],
+   "p": 0.454498291015625,
+   "n_liked": 9,
+   "correct_vs_S1_labels": 7
   }
  },
  "preds": {
@@ -1428,6 +1464,174 @@
     0.16026650369167328,
     0.29344725608825684,
     0.2336675077676773
+   ]
+  },
+  "eegnet60/S1": {
+   "track": [
+    "luna",
+    "bad romance",
+    "sunflower spider man into the spider verse",
+    "do i wanna know",
+    "shape of you",
+    "smells like teen spirit",
+    "timeless feat playboi carti",
+    "judas",
+    "fata mea frumoasa floare",
+    "n am pus pret pe tinerete",
+    "unveiled",
+    "casuta mea de la tara",
+    "hostage",
+    "hymns in dissonance",
+    "la manastire de lemn",
+    "lost in the dark"
+   ],
+   "y": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "prob": [
+    0.13057781755924225,
+    0.9895455837249756,
+    0.916933000087738,
+    0.9998214244842529,
+    0.9791139960289001,
+    0.9991186261177063,
+    0.9021173119544983,
+    0.9991605877876282,
+    0.1710175722837448,
+    0.11821170896291733,
+    0.032710302621126175,
+    0.12478933483362198,
+    0.038047853857278824,
+    0.30031618475914,
+    0.08828938007354736,
+    0.02703719027340412
+   ]
+  },
+  "eegnet60/S2": {
+   "track": [
+    "casuta mea de la tara",
+    "bad romance",
+    "do i wanna know",
+    "judas",
+    "timeless feat playboi carti",
+    "smells like teen spirit",
+    "sunflower spider man into the spider verse",
+    "la manastire de lemn",
+    "lost in the dark",
+    "luna",
+    "fata mea frumoasa floare",
+    "hymns in dissonance",
+    "shape of you",
+    "unveiled",
+    "hostage",
+    "n am pus pret pe tinerete"
+   ],
+   "y": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "prob": [
+    0.8053812384605408,
+    0.5692939162254333,
+    0.8402881026268005,
+    0.5362181663513184,
+    0.2695111036300659,
+    0.9152373671531677,
+    0.6157739758491516,
+    0.8834404349327087,
+    0.9893808364868164,
+    0.6955549716949463,
+    0.996833324432373,
+    0.9719939231872559,
+    0.8609042167663574,
+    0.5810139775276184,
+    0.8174483776092529,
+    0.9982542991638184
+   ]
+  },
+  "eegnet60/S3": {
+   "track": [
+    "do i wanna know",
+    "hostage",
+    "lost in the dark",
+    "timeless feat playboi carti",
+    "judas",
+    "bad romance",
+    "shape of you",
+    "smells like teen spirit",
+    "luna",
+    "casuta mea de la tara",
+    "n am pus pret pe tinerete",
+    "la manastire de lemn",
+    "fata mea frumoasa floare",
+    "unveiled",
+    "sunflower spider man into the spider verse",
+    "hymns in dissonance"
+   ],
+   "y": [
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "prob": [
+    0.023018600419163704,
+    0.025709157809615135,
+    0.01816735975444317,
+    0.028478041291236877,
+    0.02887932024896145,
+    0.0311224814504385,
+    0.021144911646842957,
+    0.2698266804218292,
+    0.022301504388451576,
+    0.029429668560624123,
+    0.7606511116027832,
+    0.011237870901823044,
+    0.24875390529632568,
+    0.014506712555885315,
+    0.027234584093093872,
+    0.021178290247917175
    ]
   }
  },

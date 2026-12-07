@@ -25,7 +25,7 @@ def track_of(fname):
     return t, float(m.group(1))
 
 
-def main(seeds=(0, 1, 2)):
+def main(seeds=(0, 1, 2), models=None):
     meta, X = load_s1()
     y = meta.label.values
     ext = {}
@@ -49,7 +49,9 @@ def main(seeds=(0, 1, 2)):
     res, preds = {}, {}
     from models import train_model, MODEL_CFG
     from sklearn.model_selection import GroupShuffleSplit
-    for model in ['svm', 'knn', 'xgb', 'eegnet', 'hybrid', 'shallow', 'conformer']:
+    prev = json.load(open(os.path.join(OUT, 'transfer.json'))) if os.path.exists(os.path.join(OUT, 'transfer.json')) else {}
+    res.update(prev.get('results', {})); preds.update(prev.get('preds', {}))
+    for model in models or ['svm', 'knn', 'xgb', 'eegnet', 'hybrid', 'shallow', 'conformer']:
         P = {s: [] for s in ext}
         for seed in seeds:
             if model in ('svm', 'knn', 'xgb'):
@@ -82,4 +84,5 @@ def main(seeds=(0, 1, 2)):
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    main(models=sys.argv[1:] or None)

@@ -74,7 +74,7 @@ def summarize(scheme, model, perm=False):
     lo, hi = cluster_bootstrap(d, seedmean(mcc), B=1000); out['mcc_ci'] = [lo * 100, hi * 100]
     if perm:
         out['p_perm_acc'] = perm_test_track(p, acc, B=1000)
-    return out, p
+    return out, p, d
 
 
 def within_rating(p, by=None):
@@ -144,13 +144,13 @@ def genre_only_baseline():
 if __name__ == '__main__':
     S = {'genre_only': genre_only_baseline()}
     print('Genre-only predictor accuracy (track CV):', S['genre_only'])
-    models = ['svm', 'knn', 'xgb', 'hybrid', 'eegnet', 'shallow', 'conformer']
+    models = ['svm', 'knn', 'xgb', 'svm_tuned', 'knn_tuned', 'xgb_tuned', 'logreg_tuned', 'hybrid', 'hybrid_tuned', 'eegnet', 'eegnet60', 'eegnet_tf', 'shallow', 'conformer']
     for scheme in ['trial', 'track', 'track_day', 'pop_holdout', 'within_pop']:
         for m in models:
             r = summarize(scheme, m, perm=(scheme in ('track', 'pop_holdout', 'within_pop')))
             if r is None:
                 continue
-            out, p = r
+            out, p, d = r
             if scheme == 'track':
                 out['rating_within_class'] = within_rating(p)
                 out['rating_within_class_metal'] = within_rating(p, by='metal')
