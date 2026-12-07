@@ -55,10 +55,13 @@ two different days.
 
 In the submitted version, different recordings of the same track could fall into both training and
 test folds. **All results now use track-grouped CV** (StratifiedGroupKFold). An additional split
-also keeps recording days disjoint. The accuracy cost of the track-grouped split is small (EEGNet:
-85% → 80.2%), so the original finding was not driven by song repetition. The original TensorFlow
-EEGNet code gives the same value under the new protocol (79.1%). Per-trial track and day metadata
-are released.
+also keeps recording days disjoint.
+
+Song repetition does **not** inflate the results. Re-running the submission's EEGNet recipe with 3
+seeds gives 79.6 ± 3.5% on the old trial-level split and 80.2 ± 3.3% on the new track-disjoint
+split. The 85% in the submission came from a single, optimistic run. All numbers in the revision
+come from the released code, and the original TensorFlow EEGNet code gives the same value under the
+new protocol (79.1%). Per-trial track and day metadata are released.
 
 **3. Cross-subject conclusion.** We agree and have softened the claim. Table 4 now reports exact
 correct/16 counts, class balance and Clopper–Pearson intervals. On S2 and S3, no model differs from
