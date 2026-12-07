@@ -1,0 +1,27 @@
+{
+ "eegnet": {
+  "params": 3169,
+  "mflops": 33.7416,
+  "cpu_ms": 2.65078067779541
+ },
+ "shallow": {
+  "params": 24001,
+  "mflops": 160.22176,
+  "cpu_ms": 1.960296630859375
+ },
+ "conformer": {
+  "params": 135345,
+  "mflops": 280.035264,
+  "cpu_ms": 8.604297637939453
+ },
+ "hybrid": {
+  "params": 234785,
+  "mflops": 4.816128,
+  "cpu_ms": 1.4861011505126953
+ },
+ "hybrid_tuned": {
+  "params": 234785,
+  "mflops": 4.816128,
+  "cpu_ms": 1.2843990325927734
+ }
+}

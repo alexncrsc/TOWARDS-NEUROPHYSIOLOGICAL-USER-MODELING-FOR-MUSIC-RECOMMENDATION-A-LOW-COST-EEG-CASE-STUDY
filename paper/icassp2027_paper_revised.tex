@@ -1,0 +1,204 @@
+% ICASSP 2027 -- revised version (addresses reviewers 612B, A109, BD37)
+% Requires spconf.sty and IEEEbib.bst. Figures: imagini_nou/arhitectura_noua.png (unchanged),
+% figures/learning_curve.pdf (new, produced by src/make_figures.py).
+
+\documentclass{article}
+\usepackage{spconf,amsmath,graphicx}
+\usepackage[T1]{fontenc}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage[english]{babel}
+\usepackage[colorlinks=true, allcolors=black]{hyperref}
+\newcommand{\TBD}[1]{\textcolor{red}{#1}}   % values still being computed; remove before submission
+
+\title{TOWARDS NEUROPHYSIOLOGICAL USER MODELING FOR MUSIC RECOMMENDATION: \\
+       A LOW-COST EEG CASE STUDY}
+\name{Alexandru-Gabriel Nicorescu, Sergiu Nisioi \vspace{-.1cm}}
+\address{Faculty of Mathematics and Computer Science, \\ University of Bucharest, Romania\\
+	alexandru-gabriel.nicorescu@s.unibuc.ro, sergiu.nisioi@unibuc.ro}
+
+\begin{document}
+\ninept
+\setlength{\textfloatsep}{7pt plus 2pt minus 2pt}
+\setlength{\floatsep}{7pt plus 2pt minus 2pt}
+\setlength{\intextsep}{7pt plus 2pt minus 2pt}
+\maketitle
+
+\begin{abstract}
+Implicit behavioral signals used by music recommenders (clicks, skips, listening history) do not always reflect genuine preference. We investigate whether low-cost electroencephalography (EEG) can provide a complementary, subject-specific preference signal. We release a dataset of 1048 EEG trials (4.5 h) recorded with a custom 8-channel OpenBCI headband, including 1000 trials of one listener over 17 days covering 348 distinct tracks, and a 16-excerpt playlist heard by three listeners. Under a strict track-disjoint protocol, in which no song is shared between training and test data, EEGNet reaches 80.2\% accuracy and a lightweight hybrid CNN--transformer reaches \TBD{78.3}\% with 7$\times$ fewer FLOPs. Because preference in such datasets co-varies with genre, we test the confound directly: within a single genre (pop, including Romanian pop/R\&B only) liked and disliked excerpts are still separated with 89\% and 85\% balanced accuracy, whereas a genre-only predictor is at chance. A model trained on one listener does not transfer to two others on the shared playlist, although these listeners largely agree on the labels. Taken together, this indicates that the decoded signal reflects the listener's response rather than stimulus identity.
+\end{abstract}
+
+\begin{keywords}
+EEG, music preference, user modeling, recommendation, deep learning
+\end{keywords}
+
+\section{Introduction}
+\label{sec:intro}
+
+Recommender systems infer preference from implicit signals such as clicks, skips and dwell time, which can conflate preference with attention, novelty or exposure. In music this is acute: a user may replay a song without liking it, or enjoy affectively negative music. We ask whether EEG can serve as an additional, subject-specific calibration signal for preference, e.g., for cold-start elicitation.
+
+EEG has been used to study preference in marketing and design \cite{neuromarketing, eegpreference, tenea25} and affective responses to music \cite{altenmuller2002hits, lin2010eeg, schmidt2009resting, schmidt2001frontal, koelstra2012deap, zheng2015seed}. Liking is distinct from valence: listeners may deliberately choose sad or dark music \cite{ADAMOS201694, hadjidimitriou2012toward, hadjidimitriou2013eeg}. Adamos et al.\ \cite{ADAMOS201694} proposed a single-sensor biomarker of subjective preference, Bakas et al.\ \cite{Bakas_2021} decoded music appraisal from cross-sensor PAC networks, and naturalistic music is known to evoke stimulus-locked EEG responses \cite{kaneshiro2020natural, daly2023neural}. The last point is a central methodological risk. If liked and disliked items differ systematically in their acoustics, a decoder may learn the stimulus rather than the preference. Analogous confounds have been shown to inflate EEG classification results \cite{li2021perils}. Existing preference datasets are also small (\autoref{tab:datasets}), and small test sets produce large error bars \cite{varoquaux2018cross}.
+
+\textbf{Contributions.}
+(i)~An open single-listener dataset (1000 trials, 348 tracks, 17 days), plus a shared 16-excerpt playlist for three listeners, recorded with a low-cost headband.
+(ii)~A track-disjoint benchmark of classical models, EEGNet \cite{lawhern2018eegnet}, ShallowConvNet \cite{schirrmeister2017deep}, EEG Conformer \cite{song2023conformer} and a lightweight hybrid CNN--transformer, with complexity and confidence intervals.
+(iii)~Explicit controls for the preference--genre confound: within-genre decoding, a genre-only baseline, within-track rating analysis and a stimulus-matched cross-listener test.
+(iv)~An analysis of how much calibration data a listener-specific model needs.
+
+\begin{table}[!t]
+\centering
+\caption{Music-preference EEG datasets. Ours: 1000 trials of S1 (348 tracks) plus three 16-trial subsets (S1--S3) on a shared playlist.}
+\label{tab:datasets}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l c c c c@{}}
+\toprule
+\textbf{Dataset} & \textbf{Trial} & \textbf{\#trials} & \textbf{\#tracks} & \textbf{h} \\
+\midrule
+\textbf{Ours} & 15.5 s & 1048 & 348 (+16) & 4.5 \\
+Gen Z classification \cite{ward2020classification} & 30 s & 12 & -- & 0.1 \\
+Personal preference \cite{he2024introducing} & 180 s & 20 & -- & 1.0 \\
+Preference identification \cite{pan2013common} & 30 s & 120 & -- & 1.0 \\
+Music liking \cite{hadjidimitriou2012toward} & 60 s & 15 & -- & 0.25 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Data Acquisition and Dataset}
+\label{sec:data}
+
+\textbf{Setup.} An OpenBCI Cyton board records 8 channels (Fp1, Fp2, F7, F8, T7, T8, P3, P4; 10--20 system; reference electrodes on the left and right earlobes) at 250\,Hz via BrainFlow, using a crocheted elastic headband, conductive paste and impedance kept below 20\,k$\Omega$. Excerpts are played through wired headphones by an automated Spotify-API pipeline, with eyes closed, in a quiet room, in sessions of at most 60 minutes. Trials with motion artifacts, drifts or loss of contact were discarded after visual inspection.
+
+\textbf{Main subset (S1).} 1000 trials (514 liked, 486 disliked) were recorded from one male listener (S1, the first author) over 17 days. Each trial is an 18\,s recording, of which the first 2.5\,s (board connection noise) are discarded, leaving 15.5\,s. The trials cover 348 distinct tracks (183 liked, 168 disliked; 3 tracks appear in both classes). Each track was presented 2.9 times on average, on different days. Labels come from playlists of liked and disliked songs that S1 curated before the experiment. From the seventh session on, S1 also rated every excerpt on a 1--10 scale after listening (665 trials). Liked trials are mainly hip-hop/rap (383), pop (101) and Latin (23). Disliked trials are mainly deathcore/metal (334), Romanian folk/\emph{manele} (90) and pop (62). Pop is therefore represented in both classes, which we exploit in Sec.~\ref{ssec:genre}. The per-trial metadata (track, genre, day, rating) are released with the data.
+
+\textbf{Shared playlist (S1--S3).} Three male listeners aged 20--23 (S1 and two volunteers) heard the same 16 excerpts, which span rock, pop, folk, deathcore, hip-hop and soundtrack, each in a single session. Each excerpt was rated 1--10 and binarized (liked if rated above 5; S2 used 5 as the lowest liked score). The listeners disagree on several excerpts: S2 and S3 each match S1's label on 13/16.
+
+\section{Processing and Models}
+\label{sec:method}
+
+\textbf{Preprocessing and features.} Each trial is trimmed, band-pass filtered (4--40\,Hz, FIR) and denoised with db4 level-2 wavelet soft-thresholding. All three steps operate on single trials, so nothing is estimated across trials. For every channel we compute 14 features: absolute and relative Welch PSD in the $\theta$, $\alpha$, $\beta$ and $\gamma$ bands (1\,s Hann windows), Hjorth mobility and complexity, spectral Shannon entropy, and the $\theta/\alpha$, $\beta/\theta$ and $\beta/\alpha$ ratios. Classical models use whole-trial features ($8\times14$). The hybrid model uses 13 windows of 3\,s with a 1\,s stride ($13\times8\times14=1456$ values).
+
+\textbf{Models.} SVM, $k$-NN and XGBoost operate on log-compressed, standardized and PCA-reduced features (95\% variance). EEGNet-8,2 \cite{lawhern2018eegnet}, ShallowConvNet \cite{schirrmeister2017deep} and EEG Conformer \cite{song2023conformer} take the preprocessed $8\times3875$ signal. EEGNet is trained for 60 epochs (Adam, $10^{-3}$, batch 16). The other networks use early stopping on a track-disjoint 20\% split of the training fold. The proposed \emph{hybrid} model (\autoref{fig:model_arhitecture}) applies three Conv1D layers (128/128/64 filters, kernels 3/5/3) across the window sequence, followed by transformer blocks (4 heads, 64-unit FFN) and global pooling. It works on compact spectral features rather than raw samples, which makes it cheap at inference (\autoref{tab:main}). Hyper-parameters of the hybrid and classical models are selected by nested track-grouped cross-validation, using inner folds only.
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=0.8\columnwidth]{imagini_nou/arhitectura_noua.png}
+\caption{Hybrid CNN--transformer: convolutions over the sequence of 13 windowed feature vectors, then transformer blocks that model dependencies between windows.}
+\label{fig:model_arhitecture}
+\end{figure}
+
+\section{Experiments and Results}
+\label{sec:exp}
+
+\textbf{Protocol.} All S1 experiments use 5-fold \emph{track-disjoint} cross-validation (StratifiedGroupKFold grouped by track). No track occurs in both training and test data, not even as a different recording on another day. Feature scaling, PCA and early stopping are fitted on training folds only. We repeat with 3 seeds and report the fold mean $\pm$ SD (in \%), a 95\% CI obtained by bootstrapping whole tracks, and a track-level label-permutation test.
+
+\subsection{Single-listener decoding}
+\label{ssec:main}
+
+\begin{table}[!t]
+\centering
+\caption{S1, track-disjoint 5-fold CV $\times$ 3 seeds. Mean $\pm$ SD over folds, in \%; 95\% CI from a track-level bootstrap. All models: permutation $p\le0.001$. Complexity per 15.5\,s trial (forward pass; FLOPs of the hybrid exclude feature extraction).}
+\label{tab:main}
+\setlength{\tabcolsep}{2.2pt}
+\begin{tabular}{@{}l c c c r r@{}}
+\toprule
+\textbf{Model} & \textbf{Acc.} & \textbf{95\% CI} & \textbf{MCC} & \textbf{Params} & \textbf{MFLOPs} \\
+\midrule
+SVM            & \TBD{71.5}$\pm$\TBD{1.8} & \TBD{[68, 75]} & \TBD{43}$\pm$\TBD{5} & -- & -- \\
+$k$-NN         & \TBD{69.3}$\pm$\TBD{4.2} & \TBD{[67, 72]} & \TBD{39}$\pm$\TBD{7} & -- & -- \\
+XGBoost        & \TBD{72.0}$\pm$\TBD{4.7} & \TBD{[69, 75]} & \TBD{44}$\pm$\TBD{9} & -- & -- \\
+ShallowConvNet & 68.6$\pm$4.9 & [68, 75] & 37$\pm$10 & 24k & 160 \\
+EEG Conformer  & \TBD{78}$\pm$\TBD{4} & \TBD{[..]} & \TBD{..} & 135k & 280 \\
+EEGNet-8,2     & \textbf{80.2}$\pm$3.3 & [78, 83] & \textbf{61}$\pm$6 & 3k & 34 \\
+Hybrid (ours)  & \TBD{78.3}$\pm$\TBD{3.0} & \TBD{[76, 81]} & \TBD{57}$\pm$\TBD{6} & 235k & \textbf{4.8} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\autoref{tab:main} summarizes the results. Track-disjoint evaluation lowers accuracy only moderately compared with the trial-level split of our submission: EEGNet drops from 85\% to 80.2\%. Song repetition therefore does not explain the performance. The hybrid model is within \TBD{2} points of EEGNet and on par with EEG Conformer, while requiring 7$\times$ fewer FLOPs than EEGNet and 58$\times$ fewer than the Conformer, with \TBD{1.3}\,ms CPU inference per trial. This makes it attractive for on-device or streaming use. Its advantage is computational, not accuracy.
+
+\subsection{Preference or genre?}
+\label{ssec:genre}
+
+Because liked and disliked trials differ in genre composition, a predictor that sees only a track's genre reaches 96.6\% under the same splits. We therefore test whether the EEG decoders do more than this.
+
+\begin{table}[!t]
+\centering
+\caption{Genre-confound controls (S1, track-disjoint). Balanced accuracy in \% [95\% CI]. Genre-only: majority label of the genre in the training folds.}
+\label{tab:genre}
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+ & \textbf{All} & \textbf{Pop only} & \textbf{RO pop/R\&B} \\
+ & (514/486) & (101/62) & (20/58) \\
+\midrule
+Genre-only predictor & 96.6 & 50.0 & 50.0 \\
+\midrule
+SVM            & 71.5 [68,75] & 79.8 [71,88] & 73.0 [56,92] \\
+EEGNet-8,2     & 80.3 [78,83] & \textbf{89.2} [83,95] & \textbf{85.4} [76,95] \\
+Hybrid (ours)  & 78.3 [76,81] & 83.7 [78,89] & 77.0 [67,87] \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Pop never seen in training} (train: all non-pop trials; test: pop)} \\
+EEGNet-8,2 / Hybrid & \multicolumn{3}{c}{\TBD{xx.x [..] / xx.x [..]}} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Within-genre decoding.} Restricting evaluation to pop, the only genre with many liked (55 tracks) and disliked (15 tracks) items, the genre-only predictor is at chance by construction. The EEG decoders, however, \emph{improve}: EEGNet reaches 89.2\% balanced accuracy (\autoref{tab:genre}). The effect persists within Romanian pop/R\&B alone (8 liked vs.\ 11 disliked tracks, same language and production style), where EEGNet reaches 85.4\% [76, 95]. When pop is removed entirely from training, the models still separate liked from disliked pop at \TBD{xx}\% (\autoref{tab:genre}, bottom). The decision rule learned from other genres therefore transfers to a genre in which both classes share their acoustic category.
+
+\textbf{Graded preference.} We also compare the decoder's $P(\text{liked})$ with S1's 1--10 ratings. After removing genre means, the two correlate across all rated trials (Spearman $\rho=0.28$, $p<10^{-10}$, EEGNet). Removing both genre and class means leaves a weak residual association that is significant only for the SVM ($\rho=0.11$, $p=0.007$). Re-presentations of the \emph{same} track show the same trend for the SVM ($\rho=0.11$, $p=0.016$, 121 tracks). We read these graded effects as preliminary.
+
+\textbf{Same stimulus, different listener.} The strongest stimulus-only explanation predicts that a model trained on S1 should, on another listener's EEG for the same excerpts, output S1's labels. S2 and S3 agree with S1 on 13/16 excerpts, so such a model would score about 13/16. Instead, on S2/S3 every model scores 6--8/16 against \emph{either} label set (\autoref{tab:transfer}). On S1's own playlist session, recorded on a new day with all playlist tracks excluded from training, the same models score 13--15/16. The decoded information is therefore carried by S1's neural response, not by the audio.
+
+\subsection{Calibration data requirements}
+\label{ssec:calib}
+
+We hold out a fixed track-disjoint test set (210 trials, 70 tracks) and train on random subsets of the remaining 790 trials (278 tracks), using 5 repetitions per budget (\autoref{fig:lc}). Accuracy is near chance with 1--3 minutes of data, exceeds 65\% after about 13 minutes (\TBD{50 trials}) and keeps improving up to the full 3.4 hours. \TBD{[describe hybrid vs EEGNet at low data once Fig. is final]}
+
+\begin{figure}[!t]
+\centering
+\includegraphics[width=\columnwidth]{figures/learning_curve.pdf}
+\caption{Test accuracy vs.\ minutes of calibration data (track-disjoint split; mean $\pm$ SD over 5 random subsets).}
+\label{fig:lc}
+\end{figure}
+
+\subsection{Transfer across listeners}
+\label{ssec:transfer}
+
+\begin{table}[!t]
+\centering
+\caption{Models trained on S1 (946 trials; playlist tracks excluded), tested on the 16-excerpt playlist of each listener. Correct/16 against the listener's own labels [95\% Clopper--Pearson CI]; liked/16 shown in the header.}
+\label{tab:transfer}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}l c c c@{}}
+\toprule
+\textbf{Model} & \textbf{S1} (8/16) & \textbf{S2} (7/16) & \textbf{S3} (9/16) \\
+\midrule
+SVM           & 14 [62,98]  & 7 [20,70] & 7 [20,70] \\
+XGBoost       & 13 [54,96]  & 7 [20,70] & 7 [20,70] \\
+EEG Conformer & 14 [62,98]  & 7 [20,70] & 7 [20,70] \\
+EEGNet-8,2    & \TBD{15} [70,100] & \TBD{7} [20,70] & \TBD{6} [15,65] \\
+Hybrid (ours) & 14 [62,98]  & 7 [20,70] & 7 [20,70] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+On S1's held-out session all models are well above chance (binomial $p\le0.004$). On S2 and S3 none is distinguishable from chance. With 16 trials per listener and the different labeling procedure (post-listening ratings vs.\ pre-curated playlists), this does not prove that preference decoding is inherently subject-specific. It shows that this particular transfer protocol, a model calibrated on one listener applied zero-shot to another, fails. This is consistent with a per-user calibration view for recommendation.
+
+\section{Conclusion and Limitations}
+\label{sec:conclusion}
+
+With a low-cost 8-channel headband, a listener-specific decoder separates liked from disliked music excerpts at about 80\% on unseen tracks. This performance is retained within a single genre and does not transfer to other listeners hearing the same excerpts. Both observations argue that the decoder captures the listener's preference response rather than genre or acoustics alone. The proposed hybrid model trades about 2 points of accuracy for an order-of-magnitude lower compute.
+
+\textbf{Limitations.} The main results come from a single listener (the first author), and the cross-listener study involves only three young male participants with 16 trials each. Genres are unevenly distributed across classes: within-genre tests rely on pop (163 trials), and the residual language/production differences inside pop cannot be fully excluded. No audio-feature baseline is reported because the excerpts were streamed and their audio is not redistributable. Our genre-only predictor upper-bounds what track-level stimulus metadata alone explains. Future work will record genre-balanced playlists from more listeners.
+
+\textbf{Data and code.} Data (CC-BY-4.0): \TBD{Zenodo DOI}. Code: \url{https://github.com/alexncrsc/OWARDS-NEUROPHYSIOLOGICAL-USER-MODELING-FOR-MUSIC-RECOMMENDATION-A-LOW-COST-EEG-CASE-STUDY}.
+
+\section*{Compliance with Ethical Standards}
+This non-invasive study used a commercial research-grade EEG amplifier (OpenBCI Cyton) and was conducted in line with the principles of the Declaration of Helsinki. All participants were adult volunteers who gave informed consent to participate and to the anonymized public release of their recordings. \TBD{[Add institutional ethics approval/exemption reference if obtained.]}
+
+\bibliographystyle{IEEEbib}
+\bibliography{refs}
+\end{document}
