@@ -1,0 +1,8 @@
+data/eeg
+cache/
+.venv*/
+__pycache__/
+*.pyc
+.DS_Store
+*.joblib
+logs/

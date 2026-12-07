@@ -1,0 +1,11 @@
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+scikit-learn>=1.4
+mne>=1.6
+PyWavelets>=1.4
+xgboost>=2.0
+torch>=2.2
+matplotlib>=3.7
+# optional: original TensorFlow EEGNet code path (src/tf_eegnet_track.py)
+# tensorflow>=2.16
