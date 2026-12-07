@@ -9,15 +9,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 RES = os.path.join(HERE, '..', 'results'); FIG = os.path.join(HERE, '..', 'figures'); os.makedirs(FIG, exist_ok=True)
 plt.rcParams.update({'font.size': 8, 'axes.spines.top': False, 'axes.spines.right': False,
                      'font.family': 'serif'})
-COL = {'hybrid': '#2a6fdb', 'eegnet': '#d62728', 'conformer': '#9467bd', 'shallow': '#8c564b',
+COL = {'hybrid': '#2a6fdb', 'eegnet': '#d62728', 'eegnet60': '#d62728', 'conformer': '#9467bd', 'shallow': '#8c564b',
        'svm': '#2ca02c', 'knn': '#17becf', 'xgb': '#ff7f0e'}
-NAME = {'hybrid': 'Hybrid CNN-Tr.', 'eegnet': 'EEGNet-8,2', 'conformer': 'EEG Conformer',
+NAME = {'hybrid': 'Hybrid CNN-Tr.', 'eegnet': 'EEGNet-8,2', 'eegnet60': 'EEGNet-8,2', 'conformer': 'EEG Conformer',
         'shallow': 'ShallowConvNet', 'svm': 'SVM', 'knn': 'k-NN', 'xgb': 'XGBoost'}
 
 # ---------------- Fig. learning curve
 lc = json.load(open(os.path.join(RES, 'learning_curve.json')))
 fig, ax = plt.subplots(figsize=(3.4, 2.1))
-for m in ['hybrid', 'eegnet', 'conformer', 'svm', 'knn', 'xgb']:
+for m in ['hybrid', 'eegnet60', 'conformer', 'svm', 'xgb']:
     if m not in lc:
         continue
     mins = sorted(lc[m], key=float)
@@ -32,7 +32,7 @@ fig.tight_layout(); fig.savefig(os.path.join(FIG, 'learning_curve.pdf')); plt.cl
 
 # ---------------- Fig. genre controls: overall vs within-pop vs pop-holdout, per model
 S = json.load(open(os.path.join(RES, 'summary.json')))
-models = [m for m in ['svm', 'xgb', 'hybrid', 'eegnet', 'conformer'] if f'track/{m}' in S]
+models = [m for m in ['svm', 'xgb', 'hybrid', 'eegnet60', 'conformer'] if f'track/{m}' in S]
 cond = [('All genres', lambda m: (S[f'track/{m}']['acc_pooled'], S[f'track/{m}']['acc_ci'])),
         ('Pop subset', lambda m: (S[f'track/{m}']['pop_subset_acc'], S[f'track/{m}']['pop_subset_ci'])),
         ('Pop held out', lambda m: (S[f'pop_holdout/{m}']['acc_pooled'], S[f'pop_holdout/{m}']['acc_ci'])

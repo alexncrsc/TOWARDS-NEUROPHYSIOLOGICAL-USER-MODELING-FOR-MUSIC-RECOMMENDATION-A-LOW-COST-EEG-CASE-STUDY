@@ -156,7 +156,7 @@ Hybrid (ours)  & 83.7 [78,89] & 77.0 [67,88] & 81.9 [75,88] \\
 \subsection{Calibration data requirements}
 \label{ssec:calib}
 
-We hold out a fixed track-disjoint test set (210 trials, 70 tracks) and train on random subsets of the remaining 790 trials (278 tracks), using 5 repetitions per budget (\autoref{fig:lc}). Accuracy is near chance with 1--3 minutes of data, exceeds 65\% after about 13 minutes (50 trials) and keeps improving up to the largest budget (144 minutes). \TBD{[describe hybrid vs EEGNet at low data once Fig. is final]}
+We hold out a fixed track-disjoint test set (210 trials, 70 tracks) and train on random subsets of the remaining 790 trials (278 tracks), using 5 repetitions per budget (\autoref{fig:lc}). The hybrid model learns fastest: with 3 minutes of data (12 trials) it reaches 66\%, and with 34 minutes 74\%, whereas EEGNet trained on raw signals stays near chance up to about 13 minutes (55\%) and reaches 67\% at 34 minutes. All models converge to 74--81\% at the largest budget (144 minutes). Compact spectral features therefore help most when only a short calibration session is available, which is the realistic setting for a new user.
 
 \begin{figure}[!t]
 \centering

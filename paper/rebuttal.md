@@ -69,8 +69,11 @@ protocol the hybrid model (78.4%) is within 2 points of EEGNet (80.2%) and above
 (77.5%). It needs **4.8 MFLOPs per trial, 7× fewer than EEGNet and 58× fewer than the Conformer**
 (1.3 ms on CPU), because it operates on compact spectral features. It is also the most robust
 network when both tracks and recording days are disjoint (73.5% vs. 67.1% for EEGNet), and it
-achieves 81.9% on the unseen-genre test. We now present its contribution as efficiency and
-robustness rather than peak accuracy.
+achieves 81.9% on the unseen-genre test. Most importantly, it **learns fastest from little
+calibration data** (Fig. 4): with 3 minutes of data it reaches 66%, and with 34 minutes 74%, whereas
+EEGNet is at 51% and 67%. We now present its contribution as data and compute efficiency for new
+users rather than peak accuracy. Nested hyper-parameter tuning did not change its accuracy
+(78.7%), so it is not under-tuned.
 
 **5. Single participant; statistics.** The Limitations paragraph now states explicitly that the
 main results come from one listener (the first author) and that the cross-listener set contains
