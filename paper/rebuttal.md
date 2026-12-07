@@ -15,7 +15,7 @@ predictions are public: <https://github.com/alexncrsc/TOWARDS-NEUROPHYSIOLOGICAL
 | Does performance survive when no song is shared between training and test? | Yes. Single models reach 78–81% (EEGNet 80.2 ± 3.3, MCC 61, AUC 88). An ensemble reaches 82.9% [80, 85]. All permutation p ≤ 0.001. |
 | Within one genre (pop, liked vs. disliked)? | EEGNet 89.2% balanced accuracy [83, 94]. A genre-only predictor scores 50%. |
 | Within Romanian pop/R&B only (same language and production style)? | EEGNet 85.4% [77, 95]. |
-| Genre never seen in training (train without any pop, test on pop)? | 79–89% (EEG Conformer 89.1 [83, 95], hybrid 81.9 [75, 88]). |
+| Genre never seen in training (train without any pop, test on pop)? | 79–89% (EEG Conformer 89.1 [83, 95], EEGNet 87.0 [80, 93], hybrid 81.9 [75, 88]). |
 | Same excerpts heard by other listeners who mostly agree with S1's labels? | S1-trained models give 6–8/16 on S2/S3, but 13–15/16 on S1's held-out session. A stimulus-driven decoder would have scored about 13/16 on S2/S3. |
 
 ---
