@@ -57,11 +57,15 @@ In the submitted version, different recordings of the same track could fall into
 test folds. **All results now use track-grouped CV** (StratifiedGroupKFold). An additional split
 also keeps recording days disjoint.
 
-Song repetition does **not** inflate the results. Re-running the submission's EEGNet recipe with 3
-seeds gives 79.6 ± 3.5% on the old trial-level split and 80.2 ± 3.3% on the new track-disjoint
-split. The 85% in the submission came from a single, optimistic run. All numbers in the revision
-come from the released code, and the original TensorFlow EEGNet code gives the same value under the
-new protocol (79.1%). Per-trial track and day metadata are released.
+Song repetition does **not** inflate the results. Re-running the original TensorFlow EEGNet code
+with 3 seeds gives:
+
+- 80.2 ± 3.6% on the old trial-level split, with single folds ranging from 76% to 88%;
+- 79.2 ± 3.3% on the new track-disjoint split.
+
+Our PyTorch port gives 79.6% and 80.2% on the same two splits. The 85% in the submission came from
+a single run at the upper end of this fold-to-fold variability. All numbers in the revision come
+from the released code. Per-trial track and day metadata are released.
 
 **3. Cross-subject conclusion.** We agree and have softened the claim. Table 4 now reports exact
 correct/16 counts, class balance and Clopper–Pearson intervals. On S2 and S3, no model differs from
