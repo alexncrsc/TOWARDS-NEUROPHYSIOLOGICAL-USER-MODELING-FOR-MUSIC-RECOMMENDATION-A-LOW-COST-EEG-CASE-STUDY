@@ -169,7 +169,7 @@ Ensemble       & 85.7 [80,92] & 78.9 [69,91] & 85.6 [79,92] \\
 \subsection{Calibration data requirements}
 \label{ssec:calib}
 
-We hold out a fixed track-disjoint test set (210 trials, 70 tracks) and train on random subsets of the remaining 790 trials (278 tracks), using 5 repetitions per budget (\autoref{fig:lc}). The hybrid model learns fastest: with 3 minutes of data (12 trials) it reaches 66\%, and with 34 minutes 74\%. EEGNet, trained on raw signals, stays near chance up to about 13 minutes (55\%) and reaches 67\% at 34 minutes. All models reach 74--81\% at the largest budget (144 minutes). Compact spectral features therefore help most when only a short calibration session is available, which is the realistic setting for a new user. This is the main practical advantage of the hybrid model, together with its low network cost (\autoref{tab:main}).
+We hold out a fixed track-disjoint test set (210 trials, 70 tracks) and train on random subsets of the remaining 790 trials (278 tracks), using 5 repetitions per budget (\autoref{fig:lc}). The hybrid model learns fastest: with 3 minutes of data (12 trials) it reaches 66\%, and with 34 minutes 74\%. EEGNet, trained on raw signals, stays near chance up to about 13 minutes (55\%) and reaches 67\% at 34 minutes. With the whole training pool (204 minutes), all models reach 74--85\%, and the raw-signal networks overtake the hybrid model (EEGNet 82\%, Conformer 85\%, hybrid 79\%). Compact spectral features therefore help most when only a short calibration session is available, which is the realistic setting for a new user. This is the main practical advantage of the hybrid model, together with its low network cost (\autoref{tab:main}).
 
 \begin{figure}[!t]
 \centering

@@ -8,7 +8,9 @@ from common import load_s1, trial_features, window_features
 from run_cv import classical
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'results')
-MINUTES = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144]   # 144 min ~ full training set (~ 560 trials)
+MINUTES = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89, 144, 204]   # 204 min = the whole training pool (790 trials)
+if os.environ.get('LC_MINUTES'):
+    MINUTES = [int(m) for m in os.environ['LC_MINUTES'].split(',')]
 TRIAL_MIN = 15.5 / 60
 
 
@@ -31,8 +33,11 @@ def main(models):
             for rep in range(5):
                 rng = np.random.default_rng(100 * rep + mins)
                 # stratified subsample of the training trials
-                sub = np.concatenate([rng.choice(tr[y[tr] == c], n // 2 + (c == 1) * (n % 2), replace=False)
-                                      for c in (0, 1)])
+                if n >= len(tr):   # whole training pool: no subsampling (reps differ only in training randomness)
+                    sub = tr.copy()
+                else:
+                    sub = np.concatenate([rng.choice(tr[y[tr] == c], n // 2 + (c == 1) * (n % 2), replace=False)
+                                          for c in (0, 1)])
                 if model in ('svm', 'knn', 'xgb'):
                     if n < 6:
                         accs.append(float('nan')); continue

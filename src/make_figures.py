@@ -25,7 +25,7 @@ for m in ['hybrid', 'eegnet60', 'conformer', 'svm', 'xgb']:
     x = np.arange(len(mins))
     ax.errorbar(x, mu, yerr=sd, label=NAME[m], color=COL[m], marker='o', ms=2.5, lw=1, capsize=1.5)
 ax.axhline(0.5, color='grey', lw=.6, ls='--')
-ax.set_xticks(np.arange(len(mins))); ax.set_xticklabels(mins)
+ax.set_xticks(np.arange(len(mins))); ax.set_xticklabels(mins); ax.tick_params(axis='x', labelsize=6.5)
 ax.set_xlabel('Training minutes (track-disjoint from test)'); ax.set_ylabel('Test accuracy')
 ax.legend(ncol=2, fontsize=6, frameon=False, loc='lower right')
 fig.tight_layout(); fig.savefig(os.path.join(FIG, 'learning_curve.pdf')); plt.close(fig)
