@@ -2,7 +2,7 @@ We thank all reviewers. All results now use song-disjoint splits; code and data:
 
 REVIEWER 612B
 
-1. Genre confound. A genre-only predictor reaches 96.6% overall but chance (50% balanced accuracy) within pop. Within pop (55 liked, 15 disliked songs), EEGNet reaches 89.2% balanced accuracy; within Romanian pop alone, 85.4%. Models never trained on pop reach 79-89% on pop. On 16 shared excerpts, two listeners agreeing with S1 on 13 get only 6-7 correct from S1-trained models; a song detector would get 13. Differences between listeners' EEG may contribute, so this is supporting evidence.
+1. Genre confound. A genre-only predictor reaches 96.6% overall but chance (50% balanced accuracy) within pop. Within pop (55 liked, 15 disliked songs), EEGNet reaches 89.2% balanced accuracy; within Romanian pop alone (same language, controlling this confound), 85.4%. Models never trained on pop reach 79-89% on pop. On 16 shared excerpts, two listeners agreeing with S1 on 13 get only 6-7 correct from S1-trained models; a song detector would get 13. Differences between listeners' EEG may contribute, so this is supporting evidence.
 
 2. Corrected counts: 348 songs (183 liked, 168 disliked, 3 both). Previously, one song could be in training and test. With song-level splits, the original EEGNet code gives 79.2% (80.2% with the old split); the 85% was a single favourable run.
 
