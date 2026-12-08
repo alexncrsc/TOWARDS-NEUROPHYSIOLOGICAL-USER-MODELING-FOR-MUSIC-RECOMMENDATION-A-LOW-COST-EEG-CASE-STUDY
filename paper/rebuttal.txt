@@ -9,15 +9,15 @@ Response: We thank the reviewer for the careful reading and for recognising the 
 
 Response: We agree that this is the most important question, and we have tested it directly with four checks, which will form a new section of the revised paper.
 
-(a) Genre-only baseline. We built a model that predicts the label only from the song's genre. It scores 96.6% on the whole dataset, but exactly 50% (chance) when both classes come from the same genre.
+(a) Genre-only baseline. We built a model that predicts the label only from the song's genre. It scores 96.6% on the whole dataset, but exactly 50% balanced accuracy (chance) when both classes come from the same genre.
 
 (b) Same-genre songs. Our dataset contains pop songs in both classes: 101 liked and 62 disliked recordings, from 55 and 15 different songs. Using only these pop songs, EEGNet still separates liked from disliked with 89.2% balanced accuracy. Using only Romanian pop/R&B songs (same language and production style; 8 liked and 11 disliked songs), it reaches 85.4%.
 
-(c) A genre never seen in training. We trained the models without any pop song and then tested them on pop. They still reach 79-89% balanced accuracy. A rule learned on hip-hop, metal, Latin and folk therefore carries over to a new genre in which both classes sound alike.
+(c) A genre never seen in training. We trained the models without any pop song and then tested them on pop. They still reach 79-89% balanced accuracy. A rule learned on hip-hop, metal, Latin and folk therefore carries over to a new genre that contains both liked and disliked songs.
 
-(d) Same songs, different listeners. The same 16 excerpts were heard by two other listeners, who agree with S1 on 13 of the 16. If the model only recognised the music, it would also be right about 13 times out of 16 for them. In fact it is right only 6-7 times, while it is right 14-15 times out of 16 for S1. The model therefore follows S1's brain response, not the song.
+(d) Same songs, different listeners. The same 16 excerpts were heard by two other listeners, who agree with S1 on 13 of the 16. If the model only recognised the music, it would also be right about 13 times out of 16 for them. In fact it is right only 6-7 times, while it is right 14-15 times out of 16 for S1. So the model is not simply recognising the songs; it follows S1's own responses. Differences between people's EEG signals may also contribute to the low scores for S2 and S3, so we present this as supporting evidence, not as proof.
 
-We also found that the model's output follows S1's 1-10 ratings within each genre (Spearman rho = 0.34). We present this only as a preliminary result. In the limitations we state that playlists balanced by genre, recorded from more listeners, would be the definitive test.
+We also compared the model's output with S1's 1-10 ratings. After removing the average of each genre, the two are correlated (Spearman rho = 0.34, p < 0.001); most of this comes from pop, the only genre with both liked and disliked songs. Within the same genre and the same class, a weak but significant link remains (rho = 0.09, p = 0.03). We present this only as a preliminary result. In the limitations we state that playlists balanced by genre, recorded from more listeners, would be the definitive test.
 
 
 2、The dataset description and splitting procedure need clarification. Table 1 reports 266 songs, while Section 4.1.1 reports 425 unique training songs and 107 test songs. These numbers appear inconsistent. Although the authors state that recordings and their windows are kept separate, it is unclear whether different recordings of the same song can appear in both training and testing sets. The authors should clarify the song-level splitting procedure and reconcile these numbers.
@@ -26,14 +26,14 @@ Response: Thank you for noticing this; the earlier numbers were wrong and will b
 
 In the submitted version, two recordings of the same song could indeed end up one in training and one in testing. All results are now computed so that each song is entirely in training or entirely in testing. We also tested a stricter version in which recording days are kept separate as well.
 
-This change does not lower the results. Re-running the original EEGNet code three times gives 80.2% with the old split and 79.2% with the new split. The 85% in the submission came from a single favourable run; individual test folds range from 76% to 88%. All numbers in the revised paper come from the published code, and the song and day of every recording are released with the data.
+This change does not lower the results. Re-running the original EEGNet code three times gives 80.2% with the old split and 79.2% with the new split. The 85% in the submission came from a single favourable run; on the old split, individual test folds range from 76% to 88%. All numbers in the revised paper come from the published code, and the song and day of every recording are released with the data.
 
 
 3、The cross-subject experiments are based on only 16 trials per subject for the additional subsets. This sample size is too small to support a strong conclusion about cross-subject generalization. Moreover, the main dataset uses preselected preference labels, while the additional subsets use post-listening ratings. The authors should discuss how this difference may affect the results. The conclusion that subject-specific training is necessary should be softened, since more participants and trials are needed to establish this finding.
 
 Response: We agree and have toned down this conclusion. The revised paper gives, for each listener, the exact number of correct answers out of 16, how many songs that listener liked (S1: 8, S2: 7, S3: 9), and a 95% confidence interval. For S2 and S3, no model is better than chance (for example, EEGNet: 6 of 16 for both). We no longer say that personal training is always necessary. We say only that this specific approach, training on one person and testing directly on another, does not work, and that more participants are needed for a general conclusion.
 
-About the different labelling methods: S1's 16 playlist labels were also given after listening, exactly like those of S2 and S3, and the models still predict them correctly 14-15 times out of 16. The change in labelling method alone therefore cannot explain the poor transfer.
+About the different labelling methods: S1's 16 playlist labels were also given after listening, in the same session and in the same way as those of S2 and S3, and the models still predict them correctly 14-15 times out of 16. The change in labelling method alone therefore cannot explain the poor transfer.
 
 We also fixed a mistake. Some of S1's playlist songs had been used in training; these 54 recordings are now removed from the training data.
 
@@ -43,17 +43,17 @@ We also fixed a mistake. Some of S1's playlist songs had been used in training; 
 Response: We added EEG Conformer and ShallowConvNet, and we now report the number of parameters and the computational cost of every network. With the new split, the hybrid model (78.4%), EEGNet (80.2%) and EEG Conformer (77.5%) perform statistically the same (for example, EEGNet versus the hybrid model: p = 0.24).
 
 The hybrid model has two practical advantages:
-- It learns fastest from little data. With 3 minutes of recordings it reaches 66%, while EEGNet reaches 51%; with 34 minutes it reaches 74%, while EEGNet reaches 67%. This matters for a new user, who can only record a short calibration session. With all available training data (204 minutes), the networks that work on the raw signal overtake it (EEGNet 82%, EEG Conformer 85%, hybrid 79% on the same test set), and we state this openly.
+- It works best with little data. It is the most accurate model at most small amounts of training data (2-8 and 34-55 minutes; the SVM is slightly better at 13-21 minutes). With 3 minutes of recordings it reaches 66%, while EEGNet reaches 51%; with 34 minutes it reaches 74%, while EEGNet reaches 67%. This matters for a new user, who can only record a short calibration session. With all available training data (204 minutes), the networks that work on the raw signal overtake it (EEGNet 82%, EEG Conformer 85%, hybrid 79% on the same test set), and we state this openly.
 - It needs much less computation per recording: 4.8 million operations, compared with 34 million for EEGNet and 280 million for EEG Conformer. Computing its input features adds about 4 million operations. It has 235k parameters, compared with 3k for EEGNet and 135k for EEG Conformer.
 
-We also tried 16 alternative settings for the hybrid model, and none was better (best: 78.7%). We now present the hybrid model as a data- and compute-efficient option for calibrating new users, not as the most accurate model.
+We also let the hybrid model choose among 16 alternative settings, using only the training data each time; this gave 78.7%, no better than the default settings. We now present the hybrid model as a data- and compute-efficient option for calibrating new users, not as the most accurate model.
 
 
 5、The main classification results come from a single participant, while the complete dataset includes only three male participants aged 20–23. This limits the generalizability of the findings. The authors should acknowledge this limitation more clearly. In addition, the reporting of standard deviations in Table 2 is inconsistent, particularly for MCC. The units and averaging procedure should be clarified, and confidence intervals or statistical comparisons would strengthen the results.
 
 Response: The limitations will state clearly that the main results come from one listener (the first author), and that the cross-listener test includes only three young men with 16 recordings each.
 
-All results are now reported in the same units: accuracy and MCC in percent, as the mean +/- standard deviation over 5 folds and 3 repetitions. We also give 95% confidence intervals, computed by resampling whole songs, and permutation tests against chance, which are significant for every model (p <= 0.001). We also added statistical tests that compare the models with each other. The best models (logistic regression 80.9%, EEGNet 80.2%, hybrid 78.4%, XGBoost 78.2%, EEG Conformer 77.5%) do not differ significantly from each other. The linear SVM (70.6%), k-NN (70.7%) and ShallowConvNet (68.6%) are clearly worse. Averaging the predictions of the main models reaches 82.0%.
+All results are now reported in the same units: accuracy and MCC in percent, as the mean +/- standard deviation over 5 folds and 3 repetitions. We also give 95% confidence intervals, computed by resampling whole songs, and permutation tests against chance, which are significant for every model (p <= 0.001). We also added statistical tests that compare the models with each other. The best models (logistic regression 80.9%, EEGNet 80.2%, hybrid 78.4%, XGBoost 78.2%, EEG Conformer 77.5%) do not differ significantly from each other. The linear SVM (70.6%), k-NN (70.7%) and ShallowConvNet (68.6%) are 7-12 points lower; this difference is significant against EEGNet, logistic regression, XGBoost and the hybrid model (p <= 0.02). Averaging the predictions of the main models reaches 82.0%.
 
 
 6、Several details are missing or inconsistent. The paper states that the dataset and code are released, but no direct repository or dataset link is provided. The complete electrode montage and information about ethical approval should also be included. In addition, Section 3.4 reports 13 overlapping 3-second windows per trial, although the preprocessing section states that the first 2.5 seconds of each 15.5-second recording are removed. The authors should clarify how these windows are obtained and verify the resulting feature dimensions.
@@ -61,8 +61,8 @@ All results are now reported in the same units: accuracy and MCC in percent, as 
 Response:
 - Data and code: the code, the metadata (song, genre, day and rating for each recording) and the full EEG dataset are public on GitHub, and the link will be in the paper: https://github.com/alexncrsc/TOWARDS-NEUROPHYSIOLOGICAL-USER-MODELING-FOR-MUSIC-RECOMMENDATION-A-LOW-COST-EEG-CASE-STUDY
 - Electrodes: Fp1, Fp2, F7, F8, T7, T8, P3 and P4 (10-20 system), with reference electrodes on both earlobes. The revised paper also includes a figure of the headband and the electrode positions.
-- Ethics: we add a "Compliance with Ethical Standards" section. All participants are adult volunteers who gave written consent, including consent to the anonymised public release of their data.
-- Windows: each recording lasts 18 s. We remove the first 2.5 s, which leaves 15.5 s. Windows of 3 s, moved forward by 1 s each time, give 13 windows, so 8 channels x 13 windows x 14 features = 1456 values per recording. The submission wrongly called the full recording 15.5 s; this will be corrected.
+- Ethics: we add a "Compliance with Ethical Standards" section. It states openly that the study was not reviewed by an institutional ethics committee. The study involved only non-invasive EEG recordings during music listening. All participants are adult volunteers who gave written informed consent, including consent to the anonymised public release of their data, and who could withdraw at any time.
+- Windows: each recording lasts 18 s. We remove the first 2.5 s, which leaves 15.5 s. Windows of 3 s, moved forward by 1 s each time, give 13 windows, so 8 channels x 13 windows x 14 features = 1456 values per recording. The submission gave 15.5 s as the length of a trial without saying that this is the length after the first 2.5 s are removed; the revised text makes this explicit.
 
 
 REVIEWER A109
@@ -71,7 +71,7 @@ Good contribution with a new dataset. ML methods used are quite standard. Some e
 
 Response: Thank you for the positive evaluation. As suggested, we added two modern deep-learning models: EEG Conformer, which combines convolutions with a transformer, and ShallowConvNet. They are evaluated next to EEGNet and our hybrid model, together with their number of parameters and computational cost. We also selected the settings of logistic regression, XGBoost and k-NN using only the training data.
 
-Under the new, stricter evaluation, in which test songs are never seen during training, the best classical and deep models perform similarly (about 78-81%), and averaging their predictions reaches 82.0%. EEG Conformer gives the best result when tested on a genre it never saw during training (89.1%). Our hybrid model learns fastest when only a few minutes of calibration data are available, which is the realistic situation for a new user.
+Under the new, stricter evaluation, in which test songs are never seen during training, the best classical and deep models perform similarly (about 78-81%), and averaging their predictions reaches 82.0%. EEG Conformer gives the best result when tested on a genre it never saw during training (89.1%). Our hybrid model is the most accurate at most small amounts of calibration data, which is the realistic situation for a new user.
 
 
 REVIEWER BD37
@@ -84,10 +84,10 @@ Response: We thank the reviewer for this clear and constructive assessment. We a
 1. Preference is confounded with genre. For S1, deathcore and folk form the disliked set, whereas hip-hop, RnB, pop, rap and indie form the liked set. Holding out song identities does not prevent successful classification from genre-related auditory responses. Compare against genre-only and audio-feature predictors on the identical split. To test preference itself, collect both labels within genre or evaluate listeners who rate the same excerpts differently. A genre-matched EEG result would change my assessment more than a larger network would.
 
 Response: We did what you suggested.
-- Genre-only predictor on the identical splits: it reaches 96.6% overall, but only 50% (chance) inside pop, where both classes share the same genre.
+- Genre-only predictor on the identical splits: it reaches 96.6% overall, but only 50% balanced accuracy (chance) inside pop, where both classes share the same genre.
 - Genre-matched EEG results: our data contain liked and disliked songs from the same genre. Inside pop (55 liked and 15 disliked songs), EEGNet separates liked from disliked with 89.2% balanced accuracy. Inside Romanian pop/R&B alone (same language and production style), it reaches 85.4%.
 - Unseen genre: models trained without any pop song still recognise liked vs. disliked pop songs with 79-89% balanced accuracy.
-- Listeners who rate the same excerpts differently: two other listeners heard the same 16 excerpts and disagree with S1 on 3 of them each. A model trained on S1 matches S1 on 14-15 of 16 excerpts, but the other listeners only on 6-7 of 16. If the model recognised the music, it would score about 13 of 16 for them as well.
+- Listeners who rate the same excerpts differently: two other listeners heard the same 16 excerpts and disagree with S1 on 3 of them each. A model trained on S1 matches S1 on 14-15 of 16 excerpts, but the other listeners only on 6-7 of 16. If the model only recognised the music, it would score about 13 of 16 for them as well. Differences between people's EEG may also play a part, so we present this as supporting evidence.
 We could not add an audio-feature predictor, because the songs were streamed from Spotify and not saved; we state this as a limitation.
 
 
@@ -96,7 +96,7 @@ We could not add an audio-feature predictor, because the songs were streamed fro
 Response: Thank you; the earlier counts were wrong and will be corrected.
 - Counts: S1's dataset has 348 different songs (tracks): 183 liked, 168 disliked, 3 in both classes. A "trial" is one listening of a 15.5 s excerpt of a song; there are 1000 trials in total.
 - Overlap by track and day: each song was played 2.9 times on average. 130 songs were played once, and 168 songs on at least two different days. The released metadata gives the song, genre, day and rating for every trial, so the full track-trial mapping is public.
-- Grouping key: both the main results and the learning curve now group by song, so each song is entirely in training or entirely in testing. The learning-curve test set has 70 songs (210 trials), none of which appears among its 278 training songs. We also report a stricter split in which recording days are separated as well (71-74% for the deep models).
+- Grouping key: both the main results and the learning curve now group by song, so each song is entirely in training or entirely in testing. The learning-curve test set has 70 songs (210 trials), none of which appears among its 278 training songs. We also report a stricter split in which recording days are separated as well (71-74% for EEGNet, the hybrid model and EEG Conformer).
 - Preprocessing and early stopping: normalisation, PCA, model selection and early stopping use only the training data. Filtering and noise removal are applied to each recording on its own, so no information passes between training and testing.
 
 
