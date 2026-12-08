@@ -11,8 +11,8 @@ from scipy import stats
 import analysis as A
 
 RES = A.RES
-ENS = ['logreg_tuned', 'svm_tuned', 'xgb_tuned', 'conformer', 'eegnet60', 'hybrid']
-MAIN = ['logreg_tuned', 'svm_tuned', 'xgb_tuned', 'knn_tuned', 'shallow', 'conformer', 'eegnet60', 'hybrid', 'ensemble']
+ENS = ['logreg_tuned', 'svm', 'xgb_tuned', 'conformer', 'eegnet60', 'hybrid']   # SVM: original setting (linear, C=1)
+MAIN = ['logreg_tuned', 'svm', 'xgb_tuned', 'knn_tuned', 'shallow', 'conformer', 'eegnet60', 'hybrid', 'ensemble']
 sm = lambda f: (lambda g: float(np.mean([f(x) for _, x in g.groupby('seed')])))
 r0 = lambda x: int(np.floor(x + 0.5))          # round half up (avoid banker's rounding)
 
@@ -60,13 +60,13 @@ def main():
                 N[f'{s}/{m}'] = r[0]; print(f"{s:10s} {m:10s} {r[0]['acc_mean']:.1f}+-{r[0]['acc_sd']:.1f} seeds={r[0]['seeds']}")
     # ---------------- comparisons
     print('\n=== corrected resampled t-tests (15 folds) ===')
-    for a, b in [('ensemble', 'eegnet60'), ('eegnet60', 'hybrid'), ('logreg_tuned', 'eegnet60'),
+    for a, b in [('ensemble', 'eegnet60'), ('eegnet60', 'hybrid'), ('logreg_tuned', 'eegnet60'), ('eegnet60', 'svm'),
                  ('eegnet60', 'conformer'), ('hybrid', 'conformer'), ('eegnet60', 'shallow')]:
         diff, pv = nb_ttest(per_fold_acc('track', a), per_fold_acc('track', b))
         N[f'ttest/{a}-{b}'] = dict(diff=diff, p=pv); print(f'{a} - {b}: {diff:+.1f} pts, p={pv:.3f}')
     # ---------------- Table 3
     print('\n=== Table 3 (balanced accuracy) ===')
-    for m in ['logreg_tuned', 'svm_tuned', 'xgb_tuned', 'conformer', 'eegnet60', 'hybrid', 'ensemble']:
+    for m in ['logreg_tuned', 'svm', 'xgb_tuned', 'conformer', 'eegnet60', 'hybrid', 'ensemble']:
         d = A.load_oof('track', m); row = {}
         for name, sub in [('pop', d[d.family == 'pop']), ('ro', d[d.genre == 'pop_ro'])]:
             ci = A.cluster_bootstrap(sub, sm(A.bacc), B=1000)

@@ -30,7 +30,7 @@
 \maketitle
 
 \begin{abstract}
-Implicit signals used by music recommenders, such as clicks, skips and listening history, do not always reflect genuine preference. We investigate whether low-cost electroencephalography (EEG) can provide a complementary, listener-specific preference signal. We release 1048 EEG trials (4.5\,h) recorded with an 8-channel OpenBCI headband: 1000 trials of one listener over 17 days covering 348 tracks, and a 16-excerpt playlist heard by three listeners. Under track-disjoint cross-validation, in which no song is shared between training and test data, single models reach 78--81\% accuracy and an ensemble reaches 82.9\%. Because liked and disliked songs differ in genre, we test this confound directly. Within pop, and within Romanian pop/R\&B alone, liked and disliked excerpts are separated with up to 89\% and 85\% balanced accuracy. Models that never saw a pop excerpt in training reach 80--89\% on pop. A genre-only predictor is at chance in both settings. A lightweight hybrid CNN--transformer learns fastest from short calibration sessions. Models trained on one listener do not transfer to two others hearing the same excerpts, although their labels largely agree. Together, these results indicate that the decoder tracks the listener's response rather than the stimulus.
+Implicit signals used by music recommenders, such as clicks, skips and listening history, do not always reflect genuine preference. We investigate whether low-cost electroencephalography (EEG) can provide a complementary, listener-specific preference signal. We release 1048 EEG trials (4.5\,h) recorded with an 8-channel OpenBCI headband: 1000 trials of one listener over 17 days covering 348 tracks, and a 16-excerpt playlist heard by three listeners. Under track-disjoint cross-validation, in which no song is shared between training and test data, single models reach 78--81\% accuracy and an ensemble reaches 82\%. Because liked and disliked songs differ in genre, we test this confound directly. Within pop, and within Romanian pop/R\&B alone, liked and disliked excerpts are separated with up to 89\% and 85\% balanced accuracy. Models that never saw a pop excerpt in training reach 79--89\% on pop. A genre-only predictor is at chance in both settings. A lightweight hybrid CNN--transformer learns fastest from short calibration sessions. Models trained on one listener do not transfer to two others hearing the same excerpts, although their labels largely agree. Together, these results indicate that the decoder tracks the listener's response rather than the stimulus.
 \end{abstract}
 
 \begin{keywords}
@@ -46,7 +46,7 @@ EEG has been used to study preference in marketing and design \cite{neuromarketi
 
 \textbf{Contributions.}
 (i)~An open dataset with 1000 trials of one listener (348 tracks, 17 days) and a shared 16-excerpt playlist for three listeners, recorded with a low-cost headband.
-(ii)~A track-disjoint benchmark of tuned classical models, EEGNet \cite{lawhern2018eegnet}, ShallowConvNet \cite{schirrmeister2017deep}, EEG Conformer \cite{song2023conformer} and a lightweight hybrid CNN--transformer, with confidence intervals, significance tests and complexity.
+(ii)~A track-disjoint benchmark of classical models, EEGNet \cite{lawhern2018eegnet}, ShallowConvNet \cite{schirrmeister2017deep}, EEG Conformer \cite{song2023conformer} and a lightweight hybrid CNN--transformer, with confidence intervals, significance tests and complexity.
 (iii)~Explicit controls for the preference--genre confound: within-genre decoding, decoding of a genre unseen in training, a genre-only baseline, a rating analysis, and a stimulus-matched cross-listener test.
 (iv)~An analysis of how much calibration data a listener-specific model needs.
 
@@ -91,7 +91,7 @@ Music liking \cite{hadjidimitriou2012toward} & 60 s & 15 & -- & 0.25 \\
 
 \textbf{Preprocessing and features.} Each trial is trimmed, band-pass filtered (4--40\,Hz, FIR) and denoised with db4 level-2 wavelet soft-thresholding. All three steps operate on single trials, so nothing is estimated across trials. For every channel we compute 14 features: absolute and relative Welch PSD in the $\theta$ (4--8\,Hz), $\alpha$ (8--13\,Hz), $\beta$ (13--30\,Hz) and $\gamma$ (30--40\,Hz) bands (1\,s Hann segments), Hjorth mobility and complexity, spectral Shannon entropy, and the $\theta/\alpha$, $\beta/\theta$ and $\beta/\alpha$ ratios. Classical models use whole-trial features ($8\times14$). The hybrid model uses 13 windows of 3\,s with a 1\,s stride ($\lfloor(15.5-3)/1\rfloor+1=13$; $13\times8\times14=1456$ values).
 
-\textbf{Models.} Logistic regression, SVM, $k$-NN and XGBoost operate on log-compressed, standardized features, with optional PCA. Their hyper-parameters, including the use of PCA, are selected by nested cross-validation (inner 3-fold, track-grouped, training folds only). EEGNet-8,2 \cite{lawhern2018eegnet}, ShallowConvNet \cite{schirrmeister2017deep} and EEG Conformer \cite{song2023conformer} take the preprocessed $8\times3875$ signal. EEGNet is trained as in our original code, for a fixed 60 epochs (Adam, $10^{-3}$, batch 16). The other networks use early stopping (patience 10) on a track-disjoint 20\% split of the training fold. The proposed \emph{hybrid} model (\autoref{fig:model_arhitecture}) applies three Conv1D layers (128/128/64 filters, kernels 3/5/3, dropout 0.7) across the window sequence, followed by three transformer blocks (4 heads, 64-unit FFN, dropout 0.5), global pooling and a dense layer with L2 penalty 0.05. It is trained with Adam ($5\cdot10^{-4}$, batch 16) and the same early stopping. A nested search over 16 configurations (learning rate, input compression, depth, dropout) gave $78.7\pm2.5\%$, no better than the original configuration, which we therefore keep.
+\textbf{Models.} Logistic regression, SVM, $k$-NN and XGBoost operate on log-compressed, standardized features, with optional PCA (95\% variance). The SVM keeps the setting of our submission (linear kernel, $C=1$, with PCA). For the other three, hyper-parameters, including the use of PCA, are selected by nested cross-validation (inner 3-fold, track-grouped, training folds only). EEGNet-8,2 \cite{lawhern2018eegnet}, ShallowConvNet \cite{schirrmeister2017deep} and EEG Conformer \cite{song2023conformer} take the preprocessed $8\times3875$ signal. EEGNet is trained as in our original code, for a fixed 60 epochs (Adam, $10^{-3}$, batch 16). The other networks use early stopping (patience 10) on a track-disjoint 20\% split of the training fold. The proposed \emph{hybrid} model (\autoref{fig:model_arhitecture}) applies three Conv1D layers (128/128/64 filters, kernels 3/5/3, dropout 0.7) across the window sequence, followed by three transformer blocks (4 heads, 64-unit FFN, dropout 0.5), global pooling and a dense layer with L2 penalty 0.05. It is trained with Adam ($5\cdot10^{-4}$, batch 16) and the same early stopping. A nested search over 16 configurations (learning rate, input compression, depth, dropout) gave $78.7\pm2.5\%$, no better than the original configuration, which we therefore keep.
 
 \begin{figure}[!t]
 \centering
@@ -118,7 +118,7 @@ Music liking \cite{hadjidimitriou2012toward} & 60 s & 15 & -- & 0.25 \\
 \textbf{Model} & \textbf{Acc.} & \textbf{95\% CI} & \textbf{MCC} & \textbf{Params} & \textbf{MFLOPs} \\
 \midrule
 Logistic reg.  & 80.9$\pm$2.5 & [78, 83] & 62$\pm$5  & -- & -- \\
-SVM      & 80.3$\pm$3.2 & [78, 83] & 61$\pm$6  & -- & -- \\
+SVM (linear)   & 70.6$\pm$2.8 & [67, 74] & 41$\pm$6  & -- & -- \\
 XGBoost        & 78.2$\pm$3.0 & [76, 81] & 56$\pm$6  & -- & -- \\
 $k$-NN         & 70.7$\pm$4.0 & [68, 73] & 42$\pm$7  & -- & -- \\
 ShallowConvNet & 68.6$\pm$4.9 & [66, 71] & 37$\pm$10 & 24k  & 160 \\
@@ -126,12 +126,12 @@ EEG Conformer  & 77.5$\pm$5.7 & [75, 81] & 55$\pm$11 & 135k & 280 \\
 EEGNet-8,2     & 80.2$\pm$3.3 & [78, 83] & 61$\pm$6  & 3k   & 34 \\
 Hybrid (ours)  & 78.4$\pm$3.0 & [76, 81] & 57$\pm$6  & 235k & \textbf{4.8} \\
 \midrule
-Ensemble       & \textbf{82.9}$\pm$3.0 & [80, 85] & \textbf{66}$\pm$6 & -- & -- \\
+Ensemble       & \textbf{82.0}$\pm$2.6 & [79, 85] & \textbf{64}$\pm$5 & -- & -- \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\autoref{tab:main} summarizes the results. The tuned classical models, EEGNet, the Conformer and the hybrid model all reach 78--81\% on tracks never seen in training (AUC 86--88), and their differences are not significant (e.g., EEGNet vs.\ hybrid: $+1.8$ points, $p=0.24$). Only ShallowConvNet and $k$-NN are clearly worse (EEGNet vs.\ ShallowConvNet: $p=0.007$). The pre-declared ensemble reaches 82.9\% (MCC 66, AUC 91; $+2.7$ points over EEGNet, $p=0.11$). In our submission, folds were formed over trials, so recordings of the same track could fall into both training and test data, and EEGNet reached 85\% in a single run. Re-running the original TensorFlow code on that trial-level split with 3 seeds gives 80.2$\pm$3.6\% (single folds range from 76\% to 88\%), and 79.2$\pm$3.3\% on the track-disjoint split. Our PyTorch port gives 79.6\% and 80.2\%, respectively. Song repetition therefore does not inflate performance. The 85\% was an optimistic single-run estimate, and all numbers reported here come from the released code. When test folds additionally share no recording \emph{day} with training, the networks drop to 71--74\% (EEGNet 70.8$\pm$7.3, hybrid 73.5$\pm$8.3, Conformer 71.5$\pm$13.4). This indicates day-to-day non-stationarity, which a deployed system would need to handle by periodic recalibration.
+\autoref{tab:main} summarizes the results. Logistic regression, XGBoost, EEGNet, the Conformer and the hybrid model all reach 78--81\% on tracks never seen in training (AUC 86--88), and their differences are not significant (e.g., EEGNet vs.\ hybrid: $+1.8$ points, $p=0.24$). The linear SVM, $k$-NN and ShallowConvNet are clearly worse (EEGNet vs.\ SVM: $p<0.001$; vs.\ ShallowConvNet: $p=0.007$). The pre-declared ensemble reaches 82.0\% (MCC 64, AUC 90; $+1.7$ points over EEGNet, $p=0.26$). In our submission, folds were formed over trials, so recordings of the same track could fall into both training and test data, and EEGNet reached 85\% in a single run. Re-running the original TensorFlow code on that trial-level split with 3 seeds gives 80.2$\pm$3.6\% (single folds range from 76\% to 88\%), and 79.2$\pm$3.3\% on the track-disjoint split. Our PyTorch port gives 79.6\% and 80.2\%, respectively. Song repetition therefore does not inflate performance. The 85\% was an optimistic single-run estimate, and all numbers reported here come from the released code. When test folds additionally share no recording \emph{day} with training, the networks drop to 71--74\% (EEGNet 70.8$\pm$7.3, hybrid 73.5$\pm$8.3, Conformer 71.5$\pm$13.4). This indicates day-to-day non-stationarity, which a deployed system would need to handle by periodic recalibration.
 
 \subsection{Preference or genre?}
 \label{ssec:genre}
@@ -150,17 +150,17 @@ Because liked and disliked trials differ in genre composition, a predictor that 
 \midrule
 Genre-only predictor & 50.0 & 50.0 & 50.0 \\
 \midrule
-SVM      & 80.1 [73,87] & 69.4 [60,79] & 79.8 [74,85] \\
-XGBoost        & 81.2 [74,88] & 73.0 [61,87] & 82.5 [74,90] \\
-EEG Conformer  & 86.2 [79,92] & 83.1 [75,93] & \textbf{89.1} [82,95] \\
-EEGNet-8,2     & \textbf{89.2} [83,95] & \textbf{85.4} [77,95] & 87.0 [80,92] \\
-Hybrid (ours)  & 83.7 [78,89] & 77.0 [67,88] & 81.9 [75,88] \\
-Ensemble       & 85.7 [80,92] & 78.9 [69,91] & 85.6 [79,92] \\
+SVM (linear)   & 80.3 [72,88] & 73.9 [60,89] & 79.1 [72,86] \\
+XGBoost        & 81.2 [74,89] & 73.0 [60,88] & 82.5 [75,90] \\
+EEG Conformer  & 86.2 [79,92] & 83.1 [76,92] & \textbf{89.1} [82,95] \\
+EEGNet-8,2     & \textbf{89.2} [83,94] & \textbf{85.4} [77,95] & 87.0 [81,92] \\
+Hybrid (ours)  & 83.7 [78,88] & 77.0 [67,88] & 81.9 [75,88] \\
+Ensemble       & 85.4 [78,92] & 79.7 [68,92] & 86.8 [80,93] \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{Within-genre decoding.} Pop is the only genre with many liked (55 tracks) and disliked (15 tracks) items. Restricting evaluation to pop puts the genre-only predictor at chance by construction, yet the EEG decoders do \emph{better} than on the full set: EEGNet reaches 89.2\% balanced accuracy (\autoref{tab:genre}). The effect persists within Romanian pop/R\&B alone (8 liked vs.\ 11 disliked tracks, same language and production style), where EEGNet reaches 85.4\% [77, 95]. Most importantly, when \emph{no} pop trial is used for training, the models still separate liked from disliked pop at 80--89\% (\autoref{tab:genre}, last column). A decision rule learned on hip-hop, metal, Latin and folk therefore transfers to an unseen genre in which both classes share their acoustic category.
+\textbf{Within-genre decoding.} Pop is the only genre with many liked (55 tracks) and disliked (15 tracks) items. Restricting evaluation to pop puts the genre-only predictor at chance by construction, yet the EEG decoders do \emph{better} than on the full set: EEGNet reaches 89.2\% balanced accuracy (\autoref{tab:genre}). The effect persists within Romanian pop/R\&B alone (8 liked vs.\ 11 disliked tracks, same language and production style), where EEGNet reaches 85.4\% [77, 95]. Most importantly, when \emph{no} pop trial is used for training, the models still separate liked from disliked pop at 79--89\% (\autoref{tab:genre}, last column). A decision rule learned on hip-hop, metal, Latin and folk therefore transfers to an unseen genre in which both classes share their acoustic category.
 
 \textbf{Graded preference.} We also compare the decoder's $P(\text{liked})$ with S1's 1--10 ratings. After removing genre means, the two correlate across all 665 rated trials (EEGNet: Spearman $\rho=0.34$, $p<10^{-18}$). After also removing class means, a weak positive association remains (EEGNet $\rho=0.09$, $p=0.026$; Conformer $\rho=0.08$, $p=0.035$). For re-presentations of the \emph{same} track, the trend has the same direction but is small (Conformer $\rho=0.09$, $p=0.046$, 121 tracks). We read these graded effects as preliminary.
 
@@ -190,7 +190,7 @@ We hold out a fixed track-disjoint test set (210 trials, 70 tracks) and train on
 \toprule
 \textbf{Model} & \textbf{S1} (8/16) & \textbf{S2} (7/16) & \textbf{S3} (9/16) \\
 \midrule
-SVM     & 14 [62,98]  & 7 [20,70] & 6 [15,65] \\
+SVM (linear)  & 14 [62,98]  & 7 [20,70] & 7 [20,70] \\
 XGBoost       & 14 [62,98]  & 6 [15,65] & 7 [20,70] \\
 EEG Conformer & 14 [62,98]  & 7 [20,70] & 7 [20,70] \\
 EEGNet-8,2    & \textbf{15} [70,100] & 6 [15,65] & 6 [15,65] \\
@@ -204,7 +204,7 @@ On S1's held-out session, all models are well above chance (binomial $p<0.005$).
 \section{Conclusion and Limitations}
 \label{sec:conclusion}
 
-With a low-cost 8-channel headband, a listener-specific decoder separates liked from disliked music excerpts at about 80\% on unseen tracks, and at 83\% with an ensemble. This performance holds within a single genre and on a genre never seen in training, and it does not transfer to other listeners hearing the same excerpts. Both observations argue that the decoder captures the listener's preference response rather than genre or acoustics alone. The proposed hybrid model matches the other models in accuracy, needs 7$\times$ fewer network FLOPs than EEGNet and learns fastest from short calibration sessions.
+With a low-cost 8-channel headband, a listener-specific decoder separates liked from disliked music excerpts at about 80\% on unseen tracks, and at 82\% with an ensemble. This performance holds within a single genre and on a genre never seen in training, and it does not transfer to other listeners hearing the same excerpts. Both observations argue that the decoder captures the listener's preference response rather than genre or acoustics alone. The proposed hybrid model matches the other models in accuracy, needs 7$\times$ fewer network FLOPs than EEGNet and learns fastest from short calibration sessions.
 
 \textbf{Limitations.} The main results come from a single listener (the first author), and the cross-listener study involves only three young male participants with 16 trials each. Genres are unevenly distributed across classes. Within-genre tests rely on pop (163 trials), and residual differences in language or production inside pop cannot be fully excluded. The excerpts were streamed and not stored, so we cannot report an audio-feature baseline. The genre-only predictor bounds what track-level stimulus metadata alone explains. Accuracy is lower across recording days, which motivates periodic recalibration. Future work will record genre-balanced playlists from more listeners.
 
